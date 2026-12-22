@@ -1,9 +1,9 @@
-// bb-plugin-secret-broker — backend entry.
+// bb-plugin-blindfold — backend entry.
 //
 // Agents never see secret values. They hold handles (`secret://github`):
 //   - the `vault_request_secret` tool opens a secure form; the user types the
 //     value, and it goes straight into a KeePassXC vault;
-//   - `bb secret-broker run --env NAME=secret://github -- <cmd>` runs a command
+//   - `bb blindfold run --env NAME=secret://github -- <cmd>` runs a command
 //     with the value in its environment and scrubs it from the output.
 // There is deliberately no command that prints a value.
 //
@@ -55,7 +55,7 @@ const approveAnswer = z.object({
 function safeMessage(error: unknown): string {
   if (error instanceof VaultError || error instanceof InvalidInputError) return error.message;
   if (error instanceof PluginCliError) return error.message;
-  return "Unexpected error. Details are in the plugin log (bb plugin logs secret-broker).";
+  return "Unexpected error. Details are in the plugin log (bb plugin logs blindfold).";
 }
 
 export default async function plugin(bb: BbPluginApi) {
@@ -64,7 +64,7 @@ export default async function plugin(bb: BbPluginApi) {
       type: "string",
       label: "Vault file",
       description:
-        "Path of the KeePassXC database. Empty uses ~/.bb/secret-broker/vault.kdbx, which survives uninstalling the plugin.",
+        "Path of the KeePassXC database. Empty uses ~/.bb/blindfold/vault.kdbx, which survives uninstalling the plugin.",
       default: "",
     },
     keepassxcCli: {
@@ -94,7 +94,7 @@ export default async function plugin(bb: BbPluginApi) {
   // The default is outside the plugin's own directory: bb deletes that directory
   // (`files/`) when the plugin is uninstalled, and the vault must survive that.
   const vaultPath =
-    config.vaultPath === "" ? join(homedir(), ".bb", "secret-broker", "vault.kdbx") : config.vaultPath;
+    config.vaultPath === "" ? join(homedir(), ".bb", "blindfold", "vault.kdbx") : config.vaultPath;
 
   let session: KeepassSession | null = null;
   /** `${threadId}\0${secretName}` pairs the user approved for a whole thread. */
@@ -279,7 +279,7 @@ export default async function plugin(bb: BbPluginApi) {
       "The value goes into an encrypted vault and is never shown to you. Returns a handle such as secret://github.",
     instructions:
       "Never ask the user to paste a secret into chat. Call vault_request_secret, then use the handle with " +
-      "`bb secret-broker run --env NAME=secret://name -- <command>`. Run `bb secret-broker list` to see existing handles.",
+      "`bb blindfold run --env NAME=secret://name -- <command>`. Run `bb blindfold list` to see existing handles.",
     presentation: {
       label: { pending: "Requesting a secret", completed: "Requested a secret" },
     },
@@ -295,7 +295,7 @@ export default async function plugin(bb: BbPluginApi) {
     async execute({ name, purpose, hosts }, { threadId, signal }) {
       try {
         const handle = await requestAndStore(threadId, { name, purpose, hosts: parseHosts(hosts) }, signal);
-        return `Stored as ${handle}. Use it with: bb secret-broker run --env NAME=${handle} -- <command>`;
+        return `Stored as ${handle}. Use it with: bb blindfold run --env NAME=${handle} -- <command>`;
       } catch (error) {
         bb.log.warn(`vault_request_secret failed: ${error instanceof Error ? error.message : String(error)}`);
         return { content: [{ type: "text", text: safeMessage(error) }], isError: true };
@@ -309,7 +309,7 @@ export default async function plugin(bb: BbPluginApi) {
 
   bb.cli.register(
     defineCli({
-      name: "secret-broker",
+      name: "blindfold",
       summary: "Use secrets without seeing them",
       description:
         "Secrets live in a KeePassXC vault. You hold handles like secret://github; commands run with the value injected and scrubbed from output. There is no command that prints a value.",
@@ -340,7 +340,7 @@ export default async function plugin(bb: BbPluginApi) {
             if (live === null) {
               throw new PluginCliError("The vault is locked.", {
                 code: "locked",
-                hint: "Call vault_request_secret from a thread (it opens the unlock form), or run: bb secret-broker unlock --password-stdin",
+                hint: "Call vault_request_secret from a thread (it opens the unlock form), or run: bb blindfold unlock --password-stdin",
               });
             }
             const names = await live.listNames();
@@ -387,7 +387,7 @@ export default async function plugin(bb: BbPluginApi) {
             if (!existsSync(vaultPath)) {
               throw new PluginCliError("There is no vault yet.", {
                 code: "no_vault",
-                hint: "Run: bb secret-broker init --password-stdin",
+                hint: "Run: bb blindfold init --password-stdin",
               });
             }
             if (unlocked() !== null) return { exitCode: 0, stdout: "Already unlocked." };
@@ -407,7 +407,7 @@ export default async function plugin(bb: BbPluginApi) {
         run: cliCommand({
           summary: "Run a command with secrets injected as environment variables",
           description:
-            "Example: bb secret-broker run --env GH_TOKEN=secret://github -- gh api user\n" +
+            "Example: bb blindfold run --env GH_TOKEN=secret://github -- gh api user\n" +
             "The value is scrubbed from stdout and stderr. The command line is shown to the user for approval.",
           options: {
             env: {
@@ -449,7 +449,7 @@ export default async function plugin(bb: BbPluginApi) {
               if (!(await live.has(name))) {
                 throw new PluginCliError(`No secret named ${toHandle(name)}.`, {
                   code: "not_found",
-                  hint: "Run `bb secret-broker list`, or call vault_request_secret to create it.",
+                  hint: "Run `bb blindfold list`, or call vault_request_secret to create it.",
                 });
               }
               hostsByName[name] = await live.getHosts(name);
@@ -475,8 +475,8 @@ export default async function plugin(bb: BbPluginApi) {
               detail: `${passthrough[0]} exit=${result.exitCode}`,
             });
             const notes = [
-              result.timedOut ? `[secret-broker] killed after ${options.timeout}s` : "",
-              result.truncated ? "[secret-broker] output truncated" : "",
+              result.timedOut ? `[blindfold] killed after ${options.timeout}s` : "",
+              result.truncated ? "[blindfold] output truncated" : "",
             ].filter((line) => line !== "");
             return {
               exitCode: result.exitCode,

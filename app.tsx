@@ -1,4 +1,4 @@
-// bb-plugin-secret-broker — frontend entry.
+// bb-plugin-blindfold — frontend entry.
 //
 // One pendingInteraction renderer, "vault-form", shows the three forms the
 // backend opens with bb.ui.requestInput: capture a secret, unlock or create the
@@ -215,7 +215,7 @@ function VaultForm({ interaction, submit, cancel }: PluginPendingInteractionProp
   const parsed = payloadSchema.safeParse(interaction.payload);
   if (!parsed.success) {
     return (
-      <Frame title="Secret Broker">
+      <Frame title="Blindfold">
         <ErrorLine message="This request has an unexpected format. Decline it and ask the agent to try again." />
         <div>
           <Button variant="ghost" onClick={() => void cancel()}>

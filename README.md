@@ -2,7 +2,7 @@
 
 Blindfold lets agents use API keys and tokens without seeing them. You store each secret once in a local KeePassXC vault. An agent refers to the secret by a handle such as `secret://github`. Blindfold injects the value into one command and removes it from that command's output.
 
-The plugin is named Blindfold in bb. Its plugin ID is `secret-broker`, so its commands use `bb secret-broker`.
+The plugin is named Blindfold in bb. Its plugin ID is `blindfold`, so its commands use `bb blindfold`.
 
 ## Requirements
 
@@ -25,11 +25,11 @@ The plugin is named Blindfold in bb. Its plugin ID is `secret-broker`, so its co
    bb plugin install git:https://github.com/awesome-agents-hq/bb-blindfold@semver:^0.1.0
    ```
 
-   Expected result: `bb plugin list` shows `secret-broker@0.1.0  running`.
+   Expected result: `bb plugin list` shows `blindfold@0.1.0  running`.
 
 3. Create the vault. Ask an agent in a bb thread to call `vault_request_secret`. The private form in the thread asks for a secret and a master password. Enter a master password and keep a copy of it somewhere safe.
 
-   Expected result: `bb secret-broker status` reports `Vault: ... (exists)` and `State: unlocked`.
+   Expected result: `bb blindfold status` reports `Vault: ... (exists)` and `State: unlocked`.
 
 ## Use a secret
 
@@ -37,7 +37,7 @@ The plugin is named Blindfold in bb. Its plugin ID is `secret-broker`, so its co
 2. The agent runs a command with the secret injected:
 
    ```sh
-   bb secret-broker run --env GITHUB_TOKEN=secret://github -- <command>
+   bb blindfold run --env GITHUB_TOKEN=secret://github -- <command>
    ```
 
 3. Approve the command in the approval form that appears in the thread. The form shows the full command before any secret is used.
@@ -47,7 +47,7 @@ The plugin is named Blindfold in bb. Its plugin ID is `secret-broker`, so its co
 4. Review what happened:
 
    ```sh
-   bb secret-broker audit
+   bb blindfold audit
    ```
 
    The audit log lists actions and handles. It never lists values.
@@ -56,11 +56,11 @@ The plugin is named Blindfold in bb. Its plugin ID is `secret-broker`, so its co
 
 | Command | Purpose |
 | --- | --- |
-| `bb secret-broker status` | Show whether the vault exists and is unlocked. |
-| `bb secret-broker list` | List secret handles and their hosts. Values never appear. |
-| `bb secret-broker run --env NAME=secret://handle -- <command>` | Run a command with secrets injected and scrubbed from output. |
-| `bb secret-broker audit` | Show recent vault activity. |
-| `bb secret-broker lock` | Lock the vault now. |
+| `bb blindfold status` | Show whether the vault exists and is unlocked. |
+| `bb blindfold list` | List secret handles and their hosts. Values never appear. |
+| `bb blindfold run --env NAME=secret://handle -- <command>` | Run a command with secrets injected and scrubbed from output. |
+| `bb blindfold audit` | Show recent vault activity. |
+| `bb blindfold lock` | Lock the vault now. |
 
 ## Settings
 
@@ -68,7 +68,7 @@ Open the plugin settings in bb to change these values:
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| Vault file | `~/.bb/secret-broker/vault.kdbx` | Path of the KeePassXC database. |
+| Vault file | `~/.bb/blindfold/vault.kdbx` | Path of the KeePassXC database. |
 | keepassxc-cli path | Empty | Path to `keepassxc-cli`. Empty searches the usual install locations, then `PATH`. |
 | Lock the vault after idle minutes | 15 | Locks the vault after this many idle minutes. `0` keeps it unlocked until you lock it or bb restarts. |
 | Allow `run` outside a bb thread | Off | Leave off. A command without a thread cannot show an approval form. |
@@ -86,7 +86,7 @@ Open the plugin settings in bb to change these values:
 ## Troubleshooting
 
 - **`Could not run keepassxc-cli`**: Install KeePassXC, or set the keepassxc-cli path in the plugin settings. If the Homebrew cask is listed as installed but the app is missing from `/Applications`, run `brew reinstall --cask keepassxc`.
-- **`The vault is locked`**: Ask an agent to call `vault_request_secret`, which opens the unlock form, or run `bb secret-broker unlock --password-stdin` in a terminal.
+- **`The vault is locked`**: Ask an agent to call `vault_request_secret`, which opens the unlock form, or run `bb blindfold unlock --password-stdin` in a terminal.
 
 ## Develop
 

@@ -1,5 +1,5 @@
 {
-  "name": "bb-plugin-secret-broker",
+  "name": "bb-plugin-blindfold",
   "version": "0.1.0",
   "description": "Let agents use API keys and tokens without seeing them. Values stay in a local KeePassXC vault.",
   "license": "MIT",
