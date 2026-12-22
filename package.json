@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-blindfold",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Let agents use API keys and tokens without seeing them. Values stay in a local KeePassXC vault.",
   "license": "MIT",
   "homepage": "https://github.com/awesome-agents-hq/bb-blindfold#readme",
